@@ -1,0 +1,35 @@
+<nav class="navbar">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-20">
+      <!-- Logo -->
+      <div class="flex items-center space-x-3">
+        <div class="logo-container">
+          <span class="text-2xl">⚽</span>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold logo-text">
+            FutureFootball
+          </h1>
+          <p class="text-xs text-green-400/70">2050 Edition</p>
+        </div>
+      </div>
+
+      <!-- Navigation Items -->
+      <div class="hidden md:flex items-center space-x-1">
+        <%= link_to 'Inicio', root_path, class: 'nav-link' %>
+        <%= link_to 'Torneos', tournaments_path, class: 'nav-link' %>
+        <a href="#matches" class="nav-link">Partidos</a>
+        <a href="#stats" class="nav-link">Estadísticas</a>
+        <a href="#teams" class="nav-link">Equipos</a>
+      </div>
+
+      <!-- CTA Button -->
+      <%= link_to admin_root_path, class: 'btn-cta' do %>
+        <span class="relative z-10">Admin Panel ⚡</span>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Glowing line -->
+  <div class="navbar-glow"></div>
+</nav>

@@ -1,0 +1,159 @@
+<%= render 'shared/navbar' %>
+
+<div class="max-w-7xl mx-auto px-4 py-12">
+  <div class="mb-8">
+    <%= link_to '← Volver a Torneos', tournaments_path, class: 'text-green-400 hover:text-green-300' %>
+  </div>
+
+  <!-- Header del Torneo -->
+  <div class="bg-gradient-to-r from-green-900/90 to-green-800/90 backdrop-blur-sm border border-green-500/30 rounded-xl p-8 mb-8">
+    <div class="text-center">
+      <h1 class="text-5xl font-bold text-white mb-4"><%= @tournament.name %></h1>
+      <p class="text-gray-300 text-lg mb-4"><%= @tournament.description %></p>
+      <div class="flex justify-center gap-4 items-center">
+        <span class="text-gray-300">
+          <%= @tournament.start_date.strftime('%d/%m/%Y') %> - <%= @tournament.end_date.strftime('%d/%m/%Y') %>
+        </span>
+        <% if @tournament.status == 'in_progress' %>
+          <span class="px-4 py-2 bg-green-600 text-white rounded-full animate-pulse">⚽ En Vivo</span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-3 gap-8 mb-8">
+    <!-- Tabla de Posiciones -->
+    <div class="lg:col-span-2">
+      <div class="bg-gray-900/90 backdrop-blur-sm border border-green-500/30 rounded-xl p-6">
+        <h2 class="text-3xl font-bold text-white mb-6">📊 Tabla de Posiciones</h2>
+        
+        <% if @standings.any? && @standings.first[:played] > 0 %>
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead>
+                <tr class="border-b border-green-500/30">
+                  <th class="text-left text-gray-400 py-3 px-2 text-sm">#</th>
+                  <th class="text-left text-gray-400 py-3 px-4 text-sm">Equipo</th>
+                  <th class="text-center text-gray-400 py-3 px-2 text-sm">PJ</th>
+                  <th class="text-center text-gray-400 py-3 px-2 text-sm">G</th>
+                  <th class="text-center text-gray-400 py-3 px-2 text-sm">E</th>
+                  <th class="text-center text-gray-400 py-3 px-2 text-sm">P</th>
+                  <th class="text-center text-gray-400 py-3 px-2 text-sm">GF</th>
+                  <th class="text-center text-gray-400 py-3 px-2 text-sm">GC</th>
+                  <th class="text-center text-gray-400 py-3 px-2 text-sm">DIF</th>
+                  <th class="text-center text-gray-400 py-3 px-2 text-sm font-bold">PTS</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @standings.each_with_index do |stats, index| %>
+                  <tr class="border-b border-gray-700/30 hover:bg-gray-800/50 transition">
+                    <td class="py-4 px-2">
+                      <span class="text-green-400 font-bold text-lg"><%= index + 1 %></span>
+                    </td>
+                    <td class="py-4 px-4">
+                      <span class="text-white font-bold"><%= stats[:team].name %></span>
+                    </td>
+                    <td class="py-4 px-2 text-center text-gray-300"><%= stats[:played] %></td>
+                    <td class="py-4 px-2 text-center text-green-400"><%= stats[:won] %></td>
+                    <td class="py-4 px-2 text-center text-yellow-400"><%= stats[:drawn] %></td>
+                    <td class="py-4 px-2 text-center text-red-400"><%= stats[:lost] %></td>
+                    <td class="py-4 px-2 text-center text-gray-300"><%= stats[:goals_for] %></td>
+                    <td class="py-4 px-2 text-center text-gray-300"><%= stats[:goals_against] %></td>
+                    <td class="py-4 px-2 text-center text-gray-300">
+                      <%= stats[:goal_difference] > 0 ? "+#{stats[:goal_difference]}" : stats[:goal_difference] %>
+                    </td>
+                    <td class="py-4 px-2 text-center">
+                      <span class="text-white font-bold text-lg"><%= stats[:points] %></span>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="mt-6 text-sm text-gray-400">
+            <p><strong>PJ:</strong> Partidos Jugados | <strong>G:</strong> Ganados | <strong>E:</strong> Empatados | <strong>P:</strong> Perdidos</p>
+            <p><strong>GF:</strong> Goles a Favor | <strong>GC:</strong> Goles en Contra | <strong>DIF:</strong> Diferencia de Goles | <strong>PTS:</strong> Puntos</p>
+          </div>
+        <% else %>
+          <div class="text-center py-12">
+            <p class="text-gray-400">No hay partidos finalizados aún</p>
+          </div>
+        <% end %>
+
+        <div class="mt-6 text-center">
+          <%= link_to 'Ver Llave del Torneo', bracket_tournament_path(@tournament), class: 'px-6 py-3 bg-gradient-to-r from-green-500 to-green-600 text-white font-bold rounded-lg hover:from-green-600 hover:to-green-700 inline-block' %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Equipos Participantes -->
+    <div class="lg:col-span-1">
+      <div class="bg-gray-900/90 backdrop-blur-sm border border-green-500/30 rounded-xl p-6 mb-6">
+        <h2 class="text-2xl font-bold text-white mb-4">🏆 Equipos (<%= @teams.count %>)</h2>
+        <div class="space-y-2">
+          <% @teams.each do |team| %>
+            <div class="bg-gray-800/50 rounded-lg p-3">
+              <p class="text-white font-bold"><%= team.name %></p>
+              <p class="text-sm text-gray-400"><%= pluralize(team.players.count, 'jugador', 'jugadores') %></p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Próximos Partidos -->
+  <div class="bg-gray-900/90 backdrop-blur-sm border border-green-500/30 rounded-xl p-6">
+    <h2 class="text-3xl font-bold text-white mb-6">📅 Calendario de Partidos</h2>
+    
+    <% if @matches.any? %>
+      <div class="space-y-4">
+        <% @matches.group_by(&:round).each do |round, matches| %>
+          <div class="mb-6">
+            <h3 class="text-xl font-bold text-green-400 mb-3"><%= round %></h3>
+            <div class="space-y-3">
+              <% matches.each do |match| %>
+                <div class="bg-gray-800/50 rounded-lg p-4">
+                  <div class="flex items-center justify-between">
+                    <div class="flex-1 text-right">
+                      <p class="text-lg font-bold text-white"><%= match.home_team.name %></p>
+                    </div>
+                    
+                    <div class="mx-6 text-center min-w-[120px]">
+                      <% if match.status == 'finished' %>
+                        <div class="flex items-center justify-center gap-3">
+                          <span class="text-3xl font-bold text-green-400"><%= match.home_score %></span>
+                          <span class="text-gray-400">-</span>
+                          <span class="text-3xl font-bold text-green-400"><%= match.away_score %></span>
+                        </div>
+                      <% elsif match.status == 'in_progress' %>
+                        <span class="px-3 py-1 bg-green-600 text-white rounded-full text-sm animate-pulse">En Vivo</span>
+                        <div class="flex items-center justify-center gap-3 mt-2">
+                          <span class="text-2xl font-bold text-white"><%= match.home_score %></span>
+                          <span class="text-gray-400">-</span>
+                          <span class="text-2xl font-bold text-white"><%= match.away_score %></span>
+                        </div>
+                      <% else %>
+                        <p class="text-sm text-gray-400"><%= match.match_date.strftime('%d/%m %H:%M') %></p>
+                        <span class="text-gray-500">vs</span>
+                      <% end %>
+                    </div>
+                    
+                    <div class="flex-1 text-left">
+                      <p class="text-lg font-bold text-white"><%= match.away_team.name %></p>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="text-center py-12">
+        <p class="text-gray-400">No hay partidos programados</p>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,52 @@
+<div class="max-w-4xl mx-auto px-4 py-8">
+  <h1 class="text-4xl font-bold text-white mb-8">
+    <%= @tournament.persisted? ? 'Editar Torneo' : 'Nuevo Torneo' %>
+  </h1>
+
+  <%= form_with(model: [:admin, @tournament], class: 'space-y-6') do |form| %>
+    <% if @tournament.errors.any? %>
+      <div class="bg-red-500/20 border border-red-500 rounded-lg p-4">
+        <h2 class="text-red-400 font-bold mb-2"><%= pluralize(@tournament.errors.count, "error") %> impidieron guardar:</h2>
+        <ul class="list-disc list-inside text-red-300">
+          <% @tournament.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="bg-gray-900/90 backdrop-blur-sm border border-green-500/30 rounded-xl p-6 space-y-4">
+      <div>
+        <%= form.label :name, 'Nombre del Torneo', class: 'block text-white font-bold mb-2' %>
+        <%= form.text_field :name, class: 'w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-green-500 focus:outline-none', placeholder: 'Ej: Copa América 2050' %>
+      </div>
+
+      <div>
+        <%= form.label :description, 'Descripción', class: 'block text-white font-bold mb-2' %>
+        <%= form.text_area :description, rows: 4, class: 'w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-green-500 focus:outline-none', placeholder: 'Descripción del torneo...' %>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div>
+          <%= form.label :start_date, 'Fecha de Inicio', class: 'block text-white font-bold mb-2' %>
+          <%= form.date_field :start_date, class: 'w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-green-500 focus:outline-none' %>
+        </div>
+
+        <div>
+          <%= form.label :end_date, 'Fecha de Finalización', class: 'block text-white font-bold mb-2' %>
+          <%= form.date_field :end_date, class: 'w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-green-500 focus:outline-none' %>
+        </div>
+      </div>
+
+      <div>
+        <%= form.label :max_teams, 'Máximo de Equipos', class: 'block text-white font-bold mb-2' %>
+        <%= form.number_field :max_teams, class: 'w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-green-500 focus:outline-none', placeholder: 'Ej: 16', min: 2 %>
+      </div>
+    </div>
+
+    <div class="flex gap-4">
+      <%= form.submit @tournament.persisted? ? 'Actualizar Torneo' : 'Crear Torneo', class: 'px-6 py-3 bg-gradient-to-r from-green-500 to-green-600 text-white font-bold rounded-lg hover:from-green-600 hover:to-green-700 transition-all cursor-pointer' %>
+      <%= link_to 'Cancelar', admin_tournaments_path, class: 'px-6 py-3 bg-gray-700 text-white font-bold rounded-lg hover:bg-gray-600 transition-colors' %>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,140 @@
+<%= render 'shared/navbar' %>
+
+<div class="max-w-full px-4 py-12 overflow-x-auto">
+  <div class="mb-8 text-center">
+    <%= link_to '← Volver', tournament_path(@tournament), class: 'text-green-400 hover:text-green-300' %>
+    <h1 class="text-5xl font-bold text-white mt-4 mb-2"><%= @tournament.name %></h1>
+    <p class="text-gray-400">Llave del Torneo</p>
+  </div>
+
+  <% if @matches_by_round.any? %>
+    <div class="bracket-container flex items-center justify-center gap-8 min-w-max mx-auto">
+      <% sorted_rounds = @matches_by_round.keys.sort %>
+      <% sorted_rounds.each_with_index do |round, round_index| %>
+        <div class="bracket-round flex flex-col justify-center gap-4" style="min-width: 280px;">
+          <h3 class="text-center text-xl font-bold text-green-400 mb-4"><%= round %></h3>
+          
+          <div class="flex flex-col justify-around gap-6" style="<%= "margin-top: #{round_index * 50}px;" if round_index > 0 %>">
+            <% @matches_by_round[round].each do |match| %>
+              <div class="bracket-match bg-gray-900/90 backdrop-blur-sm border-2 <%= match.status == 'finished' ? 'border-green-500' : 'border-green-500/30' %> rounded-lg overflow-hidden hover:border-green-400 transition-all">
+                <!-- Equipo Local -->
+                <div class="flex items-center justify-between p-3 <%= match.status == 'finished' && match.home_score > match.away_score ? 'bg-green-900/30' : 'bg-gray-800/50' %> border-b border-gray-700/30">
+                  <div class="flex items-center gap-2 flex-1">
+                    <span class="text-white font-bold text-sm"><%= match.home_team.name %></span>
+                  </div>
+                  <div class="text-right min-w-[40px]">
+                    <% if match.status != 'scheduled' %>
+                      <span class="text-2xl font-bold <%= match.status == 'finished' && match.home_score > match.away_score ? 'text-green-400' : 'text-white' %>">
+                        <%= match.home_score %>
+                      </span>
+                    <% else %>
+                      <span class="text-gray-500">-</span>
+                    <% end %>
+                  </div>
+                </div>
+
+                <!-- Equipo Visitante -->
+                <div class="flex items-center justify-between p-3 <%= match.status == 'finished' && match.away_score > match.home_score ? 'bg-green-900/30' : 'bg-gray-800/50' %>">
+                  <div class="flex items-center gap-2 flex-1">
+                    <span class="text-white font-bold text-sm"><%= match.away_team.name %></span>
+                  </div>
+                  <div class="text-right min-w-[40px]">
+                    <% if match.status != 'scheduled' %>
+                      <span class="text-2xl font-bold <%= match.status == 'finished' && match.away_score > match.home_score ? 'text-green-400' : 'text-white' %>">
+                        <%= match.away_score %>
+                      </span>
+                    <% else %>
+                      <span class="text-gray-500">-</span>
+                    <% end %>
+                  </div>
+                </div>
+
+                <!-- Info del Partido -->
+                <div class="bg-gray-900/50 px-3 py-2 text-center border-t border-gray-700/30">
+                  <% if match.status == 'in_progress' %>
+                    <span class="text-xs text-green-400 font-bold animate-pulse">⚽ EN VIVO</span>
+                  <% elsif match.status == 'finished' %>
+                    <span class="text-xs text-gray-400">Finalizado</span>
+                  <% else %>
+                    <span class="text-xs text-gray-400"><%= match.match_date.strftime('%d/%m %H:%M') %></span>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Conectores entre rondas -->
+        <% if round_index < sorted_rounds.length - 1 %>
+          <div class="bracket-connector flex items-center" style="height: 400px;">
+            <svg width="60" height="100%" class="connector-lines">
+              <% matches_count = @matches_by_round[round].count %>
+              <% if matches_count > 1 %>
+                <% (matches_count / 2).times do |i| %>
+                  <% y_offset = (i * 200) + 100 %>
+                  <!-- Línea horizontal izquierda -->
+                  <line x1="0" y1="<%= y_offset - 50 %>" x2="20" y2="<%= y_offset - 50 %>" stroke="#22c55e" stroke-width="2" opacity="0.3"/>
+                  <line x1="0" y1="<%= y_offset + 50 %>" x2="20" y2="<%= y_offset + 50 %>" stroke="#22c55e" stroke-width="2" opacity="0.3"/>
+                  <!-- Línea vertical -->
+                  <line x1="20" y1="<%= y_offset - 50 %>" x2="20" y2="<%= y_offset + 50 %>" stroke="#22c55e" stroke-width="2" opacity="0.3"/>
+                  <!-- Línea horizontal derecha -->
+                  <line x1="20" y1="<%= y_offset %>" x2="60" y2="<%= y_offset %>" stroke="#22c55e" stroke-width="2" opacity="0.3"/>
+                <% end %>
+              <% end %>
+            </svg>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <!-- Leyenda -->
+    <div class="mt-12 text-center">
+      <div class="inline-flex gap-6 bg-gray-900/90 backdrop-blur-sm border border-green-500/30 rounded-lg px-6 py-3">
+        <div class="flex items-center gap-2">
+          <div class="w-4 h-4 bg-green-900/30 border-2 border-green-500 rounded"></div>
+          <span class="text-sm text-gray-300">Ganador</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="w-4 h-4 bg-gray-800/50 border-2 border-green-500/30 rounded"></div>
+          <span class="text-sm text-gray-300">Pendiente</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-green-400 font-bold text-sm">⚽</span>
+          <span class="text-sm text-gray-300">En Vivo</span>
+        </div>
+      </div>
+    </div>
+  <% else %>
+    <div class="text-center py-20 bg-gray-900/50 rounded-xl max-w-2xl mx-auto">
+      <p class="text-gray-400 text-xl mb-4">No hay partidos programados en este torneo</p>
+      <p class="text-gray-500 text-sm">Los partidos se mostrarán aquí cuando sean creados por el administrador</p>
+    </div>
+  <% end %>
+
+  <div class="mt-12 text-center">
+    <%= link_to 'Ver Tabla de Posiciones', tournament_path(@tournament), class: 'px-6 py-3 bg-gradient-to-r from-green-500 to-green-600 text-white font-bold rounded-lg hover:from-green-600 hover:to-green-700 inline-block' %>
+  </div>
+</div>
+
+<style>
+  .bracket-container {
+    padding: 2rem;
+  }
+
+  .bracket-match {
+    transition: all 0.3s ease;
+  }
+
+  .bracket-match:hover {
+    transform: scale(1.02);
+    box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+  }
+
+  .connector-lines line {
+    transition: opacity 0.3s ease;
+  }
+
+  .bracket-round:hover ~ .bracket-connector .connector-lines line {
+    opacity: 1 !important;
+  }
+</style>

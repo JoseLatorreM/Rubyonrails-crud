@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  description: MyText
+  start_date: 2025-11-19
+  end_date: 2025-11-19
+  status: MyString
+  max_teams: 1
+
+two:
+  name: MyString
+  description: MyText
+  start_date: 2025-11-19
+  end_date: 2025-11-19
+  status: MyString
+  max_teams: 1

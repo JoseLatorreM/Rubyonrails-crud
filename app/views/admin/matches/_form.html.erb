@@ -1,0 +1,41 @@
+<div class="max-w-4xl mx-auto px-4 py-8">
+  <h1 class="text-4xl font-bold text-white mb-8">
+    <%= @match.persisted? ? 'Editar Partido' : 'Nuevo Partido' %>
+  </h1>
+
+  <%= form_with(model: [:admin, @match], class: 'space-y-6') do |form| %>
+    <div class="bg-gray-900/90 backdrop-blur-sm border border-green-500/30 rounded-xl p-6 space-y-4">
+      <div>
+        <%= form.label :tournament_id, 'Torneo', class: 'block text-white font-bold mb-2' %>
+        <%= form.collection_select :tournament_id, @tournaments, :id, :name, { prompt: 'Selecciona un torneo' }, class: 'w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-green-500 focus:outline-none' %>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div>
+          <%= form.label :home_team_id, 'Equipo Local', class: 'block text-white font-bold mb-2' %>
+          <%= form.collection_select :home_team_id, @teams, :id, :name, { prompt: 'Selecciona equipo local' }, class: 'w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-green-500 focus:outline-none' %>
+        </div>
+
+        <div>
+          <%= form.label :away_team_id, 'Equipo Visitante', class: 'block text-white font-bold mb-2' %>
+          <%= form.collection_select :away_team_id, @teams, :id, :name, { prompt: 'Selecciona equipo visitante' }, class: 'w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-green-500 focus:outline-none' %>
+        </div>
+      </div>
+
+      <div>
+        <%= form.label :match_date, 'Fecha y Hora del Partido', class: 'block text-white font-bold mb-2' %>
+        <%= form.datetime_local_field :match_date, class: 'w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-green-500 focus:outline-none' %>
+      </div>
+
+      <div>
+        <%= form.label :round, 'Ronda/Fase', class: 'block text-white font-bold mb-2' %>
+        <%= form.text_field :round, class: 'w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-green-500 focus:outline-none', placeholder: 'Ej: Cuartos de Final, Fase de Grupos' %>
+      </div>
+    </div>
+
+    <div class="flex gap-4">
+      <%= form.submit @match.persisted? ? 'Actualizar' : 'Crear Partido', class: 'px-6 py-3 bg-gradient-to-r from-green-500 to-green-600 text-white font-bold rounded-lg hover:from-green-600 hover:to-green-700 cursor-pointer' %>
+      <%= link_to 'Cancelar', admin_matches_path, class: 'px-6 py-3 bg-gray-700 text-white font-bold rounded-lg hover:bg-gray-600' %>
+    </div>
+  <% end %>
+</div>

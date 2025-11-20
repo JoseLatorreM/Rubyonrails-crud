@@ -1,0 +1,112 @@
+<div class="max-w-6xl mx-auto px-4 py-8">
+  <div class="mb-8">
+    <%= link_to '← Volver', admin_matches_path, class: 'text-green-400 hover:text-green-300' %>
+  </div>
+
+  <!-- Marcador del Partido -->
+  <div class="bg-gray-900/90 backdrop-blur-sm border border-green-500/30 rounded-xl p-8 mb-8">
+    <p class="text-center text-green-400 mb-4"><%= @match.tournament.name %></p>
+    <div class="flex items-center justify-center gap-12 mb-6">
+      <div class="text-center flex-1">
+        <h2 class="text-3xl font-bold text-white mb-2"><%= @match.home_team.name %></h2>
+        <p class="text-6xl font-bold text-green-400"><%= @match.home_score %></p>
+      </div>
+      <div class="text-4xl font-bold text-white">VS</div>
+      <div class="text-center flex-1">
+        <h2 class="text-3xl font-bold text-white mb-2"><%= @match.away_team.name %></h2>
+        <p class="text-6xl font-bold text-green-400"><%= @match.away_score %></p>
+      </div>
+    </div>
+    
+    <div class="text-center">
+      <p class="text-gray-400 mb-3">
+        <%= @match.match_date.strftime('%d de %B %Y - %H:%M') %> | <%= @match.round %>
+      </p>
+      <% if @match.status == 'scheduled' %>
+        <span class="px-4 py-2 bg-yellow-600 text-white rounded-lg">Programado</span>
+      <% elsif @match.status == 'in_progress' %>
+        <span class="px-4 py-2 bg-green-600 text-white rounded-lg animate-pulse">En Vivo</span>
+      <% else %>
+        <span class="px-4 py-2 bg-gray-600 text-white rounded-lg">Finalizado</span>
+      <% end %>
+    </div>
+
+    <div class="flex justify-center gap-3 mt-6">
+      <%= link_to 'Editar', edit_admin_match_path(@match), class: 'px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600' %>
+      <% if @match.status == 'scheduled' %>
+        <%= button_to 'Iniciar Partido', start_match_admin_match_path(@match), method: :patch, class: 'px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700' %>
+      <% elsif @match.status == 'in_progress' %>
+        <%= button_to 'Finalizar Partido', finish_match_admin_match_path(@match), method: :patch, class: 'px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700' %>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Registrar Gol (solo si el partido está en progreso) -->
+  <% if @match.status == 'in_progress' %>
+    <div class="bg-gray-900/90 backdrop-blur-sm border border-green-500/30 rounded-xl p-6 mb-8">
+      <h3 class="text-2xl font-bold text-white mb-4">⚽ Registrar Gol</h3>
+      <%= form_with(model: [:admin, @goal], url: admin_goals_path, class: 'space-y-4') do |form| %>
+        <%= form.hidden_field :match_id, value: @match.id %>
+        
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <%= form.label :team_id, 'Equipo que Anota', class: 'block text-white font-bold mb-2' %>
+            <%= form.select :team_id,
+              options_for_select([
+                [@match.home_team.name, @match.home_team_id],
+                [@match.away_team.name, @match.away_team_id]
+              ]),
+              { prompt: 'Selecciona el equipo' },
+              class: 'w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-green-500 focus:outline-none' %>
+          </div>
+
+          <div>
+            <%= form.label :player_id, 'Jugador que Anota', class: 'block text-white font-bold mb-2' %>
+            <%= form.collection_select :player_id, 
+              (@match.home_team.players + @match.away_team.players),
+              :id, 
+              ->(p) { "#{p.name} (##{p.jersey_number}) - #{p.team.name}" },
+              { prompt: 'Selecciona el jugador' },
+              class: 'w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-green-500 focus:outline-none' %>
+          </div>
+        </div>
+
+        <div>
+          <%= form.label :minute, 'Minuto del Gol', class: 'block text-white font-bold mb-2' %>
+          <%= form.number_field :minute, class: 'w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-green-500 focus:outline-none', placeholder: '45' %>
+        </div>
+
+        <%= form.submit 'Registrar Gol ⚽', class: 'w-full px-6 py-3 bg-gradient-to-r from-green-500 to-green-600 text-white font-bold rounded-lg hover:from-green-600 hover:to-green-700 cursor-pointer' %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <!-- Lista de Goles -->
+  <div class="bg-gray-900/90 backdrop-blur-sm border border-green-500/30 rounded-xl p-6">
+    <h3 class="text-2xl font-bold text-white mb-4">Goles del Partido (<%= @goals.count %>)</h3>
+    
+    <% if @goals.any? %>
+      <div class="space-y-3">
+        <% @goals.order(minute: :asc).each do |goal| %>
+          <div class="flex items-center justify-between bg-gray-800/50 rounded-lg p-4">
+            <div class="flex items-center gap-4">
+              <span class="text-2xl">⚽</span>
+              <div>
+                <p class="text-white font-bold">
+                  <%= goal.player.name %> (#<%= goal.player.jersey_number %>)
+                </p>
+                <p class="text-sm text-gray-400"><%= goal.team.name %></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-4">
+              <span class="text-green-400 font-bold text-lg">Min <%= goal.minute %>'</span>
+              <%= button_to '×', admin_goal_path(goal), method: :delete, class: 'px-3 py-1 bg-red-600/20 text-red-400 rounded hover:bg-red-600 hover:text-white', data: { confirm: '¿Eliminar gol?' } %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-center text-gray-400 py-4">No hay goles registrados</p>
+    <% end %>
+  </div>
+</div>

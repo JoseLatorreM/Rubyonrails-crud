@@ -1,0 +1,44 @@
+<div class="max-w-7xl mx-auto px-4 py-8">
+  <div class="mb-8">
+    <%= link_to '← Volver', admin_teams_path, class: 'text-green-400 hover:text-green-300' %>
+  </div>
+
+  <div class="bg-gray-900/90 backdrop-blur-sm border border-green-500/30 rounded-xl p-8 mb-8">
+    <div class="flex justify-between items-start">
+      <div>
+        <h1 class="text-4xl font-bold text-white mb-2"><%= @team.name %></h1>
+        <p class="text-green-400"><%= @team.tournament.name %></p>
+        <% if @team.description.present? %>
+          <p class="text-gray-400 mt-2"><%= @team.description %></p>
+        <% end %>
+      </div>
+      <div class="flex gap-2">
+        <%= link_to 'Editar', edit_admin_team_path(@team), class: 'px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600' %>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-between items-center mb-4">
+    <h2 class="text-2xl font-bold text-white">Jugadores (<%= @players.count %>)</h2>
+    <%= link_to 'Agregar Jugador', new_admin_player_path(team_id: @team.id), class: 'px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700' %>
+  </div>
+
+  <% if @players.any? %>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <% @players.each do |player| %>
+        <div class="bg-gray-900/90 backdrop-blur-sm border border-green-500/30 rounded-lg p-4">
+          <div class="flex justify-between items-start mb-2">
+            <span class="text-3xl font-bold text-green-400">#<%= player.jersey_number %></span>
+            <span class="text-xs px-2 py-1 bg-gray-700 rounded text-gray-300"><%= player.position %></span>
+          </div>
+          <h3 class="text-lg font-bold text-white"><%= player.name %></h3>
+          <%= link_to 'Ver', admin_player_path(player), class: 'text-green-400 hover:text-green-300 text-sm' %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="text-center py-8 bg-gray-900/50 rounded-lg">
+      <p class="text-gray-400">No hay jugadores registrados</p>
+    </div>
+  <% end %>
+</div>

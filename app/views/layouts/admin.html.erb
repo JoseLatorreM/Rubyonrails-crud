@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <title>Admin - Plataforma de Fútbol 2050</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="turbo-visit-control" content="reload">
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+
+  <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+      min-height: 100vh;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen">
+  <!-- Navbar Admin -->
+  <nav class="bg-gray-900/95 backdrop-blur-md border-b border-green-500/30 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-8">
+          <%= link_to admin_root_path, class: 'flex items-center gap-2' do %>
+            <span class="text-2xl font-bold bg-gradient-to-r from-green-400 to-green-600 bg-clip-text text-transparent">
+              ⚽ ADMIN 2050
+            </span>
+          <% end %>
+          
+          <div class="hidden md:flex gap-4">
+            <%= link_to 'Dashboard', admin_root_path, class: 'text-gray-300 hover:text-white px-3 py-2 rounded-lg hover:bg-gray-800 transition' %>
+            <%= link_to 'Torneos', admin_tournaments_path, class: 'text-gray-300 hover:text-white px-3 py-2 rounded-lg hover:bg-gray-800 transition' %>
+            <%= link_to 'Equipos', admin_teams_path, class: 'text-gray-300 hover:text-white px-3 py-2 rounded-lg hover:bg-gray-800 transition' %>
+            <%= link_to 'Jugadores', admin_players_path, class: 'text-gray-300 hover:text-white px-3 py-2 rounded-lg hover:bg-gray-800 transition' %>
+            <%= link_to 'Partidos', admin_matches_path, class: 'text-gray-300 hover:text-white px-3 py-2 rounded-lg hover:bg-gray-800 transition' %>
+          </div>
+        </div>
+        
+        <%= link_to 'Ver Sitio Público', root_path, class: 'text-green-400 hover:text-green-300 text-sm' %>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  <% if notice %>
+    <div class="max-w-7xl mx-auto px-4 py-4">
+      <div class="bg-green-600 text-white px-6 py-3 rounded-lg">
+        <%= notice %>
+      </div>
+    </div>
+  <% end %>
+  
+  <% if alert %>
+    <div class="max-w-7xl mx-auto px-4 py-4">
+      <div class="bg-red-600 text-white px-6 py-3 rounded-lg">
+        <%= alert %>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Content -->
+  <%= yield %>
+</body>
+</html>
